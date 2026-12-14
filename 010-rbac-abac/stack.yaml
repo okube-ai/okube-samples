@@ -35,11 +35,11 @@ resources:
   # Schemas with their grants and the ABAC column mask policy
   databricks_schemas: !use resources/schemas.yaml
 
-  # TMP-GROUPS-ONLY # Governed tag used by the ABAC policy
-  # TMP-GROUPS-ONLY databricks_tagpolicies: !use resources/tag-policies.yaml
+  # Governed tag used by the ABAC policy
+  databricks_tagpolicies: !use resources/tag-policies.yaml
 
-  # TMP-GROUPS-ONLY # Serverless SQL warehouse shared by roles and teams
-  # TMP-GROUPS-ONLY databricks_warehouses: !use resources/warehouses.yaml
+  # Serverless SQL warehouse shared by roles and teams
+  databricks_warehouses: !use resources/warehouses.yaml
 
   # TMP-GROUPS-ONLY # SQL job creating the tables (CTAS from `samples`), the masking UDF and the column tags
   # TMP-GROUPS-ONLY databricks_workspacefiles: !use resources/workspace-files.yaml
