@@ -26,8 +26,8 @@ resources:
   # RBAC role assumption: `Assume` permission on each role group (account provider)
   databricks_accesscontrolrulesets: !use resources/assume.yaml
 
-  # TMP-GROUPS-ONLY # Workspace entitlements of the groups (SQL access, cluster create, ...)
-  # TMP-GROUPS-ONLY databricks_entitlements: !use resources/entitlements.yaml
+  # Workspace entitlements of the groups (SQL access, cluster create, ...)
+  databricks_entitlements: !use resources/entitlements.yaml
 
   # TMP-GROUPS-ONLY # `USE CATALOG` on the existing `laktory` catalog. `databricks_grant` only adds
   # TMP-GROUPS-ONLY # these grants: other grants on the catalog are left untouched.
