@@ -1,0 +1,23 @@
+# Dedicated demo catalog, owned by the deploying service principal.
+# `laktory destroy` drops it with everything in it (schemas, tables, UDF).
+catalog-rbac-abac:
+  name: ${vars.catalog}
+  comment: Databricks RBAC (role assumption) and ABAC demo
+  force_destroy: true
+  # USE CATALOG for roles and (pre-RBAC) teams. `grants` is authoritative:
+  # the catalog has no other grants.
+  grants:
+    - principal: ${resources.group-role-sales-analyst.display_name}
+      privileges: [ USE_CATALOG ]
+    - principal: ${resources.group-role-sales-engineer.display_name}
+      privileges: [ USE_CATALOG ]
+    - principal: ${resources.group-role-hr-benefits-analyst.display_name}
+      privileges: [ USE_CATALOG ]
+    - principal: ${resources.group-role-finance-analyst.display_name}
+      privileges: [ USE_CATALOG ]
+    - principal: ${resources.group-team-sales.display_name}
+      privileges: [ USE_CATALOG ]
+    - principal: ${resources.group-team-hr-benefits.display_name}
+      privileges: [ USE_CATALOG ]
+    - principal: ${resources.group-team-finance.display_name}
+      privileges: [ USE_CATALOG ]

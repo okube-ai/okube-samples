@@ -4,7 +4,7 @@
 
 schema-sales:
   name: sales
-  catalog_name: ${vars.catalog}
+  catalog_name: ${resources.catalog-rbac-abac.name}
   force_destroy: true  # drop the CTAS tables on destroy
   grants:
     - principal: ${resources.group-role-sales-analyst.display_name}
@@ -16,7 +16,7 @@ schema-sales:
 
 schema-customers:
   name: customers
-  catalog_name: ${vars.catalog}
+  catalog_name: ${resources.catalog-rbac-abac.name}
   force_destroy: true
   grants:
     - principal: ${resources.group-role-sales-analyst.display_name}
@@ -47,7 +47,7 @@ schema-customers:
 
 schema-hr-benefits:
   name: hr_benefits
-  catalog_name: ${vars.catalog}
+  catalog_name: ${resources.catalog-rbac-abac.name}
   force_destroy: true
   grants:
     - principal: ${resources.group-role-hr-benefits-analyst.display_name}
@@ -57,7 +57,7 @@ schema-hr-benefits:
 
 schema-finance:
   name: finance
-  catalog_name: ${vars.catalog}
+  catalog_name: ${resources.catalog-rbac-abac.name}
   force_destroy: true
   grants:
     - principal: ${resources.group-role-finance-analyst.display_name}
@@ -68,5 +68,5 @@ schema-finance:
 # Masking UDFs used by ABAC policies (created by the SQL job)
 schema-governance:
   name: governance
-  catalog_name: ${vars.catalog}
+  catalog_name: ${resources.catalog-rbac-abac.name}
   force_destroy: true

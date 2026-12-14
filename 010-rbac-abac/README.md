@@ -26,27 +26,28 @@ Laktory version: `laktory==0.13.1`.
 Some parts are not managed by Terraform, so the `job-rbac-abac-setup` SQL job does them:
 
 - the tables (CTAS from the `samples` catalog),
-- the masking UDF `laktory.governance.mask_pii`,
+- the masking UDF `rbac_abac_demo.governance.mask_pii`,
 - the `pii` tags on `customers.customers` columns (the tables don't exist until the job runs).
 
 ## What gets deployed
 
 | Resource | Details |
 |---|---|
-| Schemas in `laktory` | `sales`, `customers`, `hr_benefits`, `finance`, `governance` |
+| Catalog | `rbac_abac_demo`, created and owned by the deploying service principal, dropped on destroy |
+| Schemas in `rbac_abac_demo` | `sales`, `customers`, `hr_benefits`, `finance`, `governance` |
 | Tables (SQL job) | `sales.transactions`, `sales.franchises`, `customers.customers`, `customers.reviews`, `hr_benefits.claims`, `finance.orders`, `finance.lineitem`, `finance.customer` |
 | Team groups (account) | `team-sales`, `team-hr-benefits`, `team-finance`, with the deploying user as a member |
 | Role groups (account, empty) | `role-sales-analyst`, `role-sales-engineer`, `role-hr-benefits-analyst`, `role-finance-analyst` |
 | `Assume` | `team-sales` → both sales roles, `team-hr-benefits` → `role-hr-benefits-analyst`, `team-finance` → `role-finance-analyst` |
 | Entitlements | analyst roles: Databricks SQL only; `role-sales-engineer`: workspace + SQL + cluster create |
-| Grants | `USE CATALOG` on `laktory` (non-authoritative: existing catalog grants are kept); `USE SCHEMA` + `SELECT` per analyst role and matching team; `ALL PRIVILEGES` on `sales` and `customers` for `role-sales-engineer` |
+| Grants | `USE CATALOG` on `rbac_abac_demo` for all role and team groups; `USE SCHEMA` + `SELECT` per analyst role and matching team; `ALL PRIVILEGES` on `sales` and `customers` for `role-sales-engineer` |
 | Governed tag | `pii` with values `email`, `phone`, `address` |
 | ABAC policy | `mask_pii` on schema `customers` |
 | SQL warehouse | `rbac-abac-demo`: serverless, 2X-Small, auto-stop 10 min, `CAN_USE` for all role and team groups |
 
 ## Prerequisites
 
-- An existing Unity Catalog catalog `laktory`, and a workspace with identity federation.
+- A Unity Catalog metastore with root storage, and a workspace with identity federation.
 - RBAC role assumption enabled for the account and the workspace (Previews pages).
 - Two Databricks CLI profiles in `~/.databrickscfg` (names set in `stack.yaml`),
   each with a service principal:
@@ -61,7 +62,7 @@ Some parts are not managed by Terraform, so the `job-rbac-abac-setup` SQL job do
   azure_client_secret = <service-principal-client-secret>
   auth_type           = azure-client-secret
 
-  # Workspace: service principal allowed to create schemas and grant on `laktory`
+  # Workspace: service principal with CREATE CATALOG on the metastore
   [demo-dev-sp]
   host                = https://<workspace-host>
   azure_tenant_id     = <tenant-id>
@@ -69,6 +70,8 @@ Some parts are not managed by Terraform, so the `job-rbac-abac-setup` SQL job do
   azure_client_secret = <service-principal-client-secret>
   auth_type           = azure-client-secret
   ```
+- `CREATE CATALOG` on the metastore for the workspace service principal (once, by a
+  metastore admin): ``GRANT CREATE CATALOG ON METASTORE TO `<application-id>` ``.
 - The governed tag key `pii` must not already exist in the account. If it does,
   change `pii_tag` in `stack.yaml` and in `sql/governance.sql`.
 
@@ -101,9 +104,9 @@ uv run laktory deploy --env dev
 
 ## Demo
 
-- **Pre-RBAC**: in the SQL editor, query `laktory.finance.orders` and `laktory.hr_benefits.claims`.
+- **Pre-RBAC**: in the SQL editor, query `rbac_abac_demo.finance.orders` and `rbac_abac_demo.hr_benefits.claims`.
   Both work, because you are a member of every team. Customer emails in
-  `laktory.customers.customers` are masked.
+  `rbac_abac_demo.customers.customers` are masked.
 - **Role assumption**: switch role from the workspace switcher (top right), or
   `databricks auth login --host <workspace-url> --profile sales-engineer` and pick the role.
   As `role-sales-analyst`, `finance` and `hr_benefits` are no longer visible. As
@@ -115,4 +118,4 @@ uv run laktory deploy --env dev
 uv run laktory destroy --env dev
 ```
 
-The schemas use `force_destroy`, so their tables and the masking UDF are dropped with them.
+The catalog and schemas use `force_destroy`: the whole catalog is dropped, tables and masking UDF included.

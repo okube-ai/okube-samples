@@ -1,6 +1,6 @@
 -- Demo tables, copied (CTAS) from the `samples` catalog available in every workspace.
--- Catalog `laktory` is hard-coded: change it here too if you change `catalog` in stack.yaml.
-USE CATALOG laktory;
+-- Catalog `rbac_abac_demo` is hard-coded: change it here too if you change `catalog` in stack.yaml.
+USE CATALOG rbac_abac_demo;
 
 CREATE OR REPLACE TABLE sales.transactions AS SELECT * FROM samples.bakehouse.sales_transactions;
 CREATE OR REPLACE TABLE sales.franchises   AS SELECT * FROM samples.bakehouse.sales_franchises;
