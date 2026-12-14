@@ -1,0 +1,27 @@
+# Governed tag `pii` on the customer PII columns: the ABAC policy masks every
+# column with this tag. The table is written by the pipeline, so these tags
+# are only deployed with the ABAC policy (`abac_enabled`), after a pipeline run.
+
+tag-customers-email:
+  entity_type: columns
+  entity_name: ${vars.catalog}.customers.customers.email_address
+  tag_key: ${resources.tag-policy-pii.tag_key}
+  tag_value: email
+  resource_options:
+    is_enabled: ${vars.abac_enabled}
+
+tag-customers-phone:
+  entity_type: columns
+  entity_name: ${vars.catalog}.customers.customers.phone_number
+  tag_key: ${resources.tag-policy-pii.tag_key}
+  tag_value: phone
+  resource_options:
+    is_enabled: ${vars.abac_enabled}
+
+tag-customers-address:
+  entity_type: columns
+  entity_name: ${vars.catalog}.customers.customers.address
+  tag_key: ${resources.tag-policy-pii.tag_key}
+  tag_value: address
+  resource_options:
+    is_enabled: ${vars.abac_enabled}

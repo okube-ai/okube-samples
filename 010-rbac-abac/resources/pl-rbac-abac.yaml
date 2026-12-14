@@ -1,0 +1,114 @@
+# Copies the demo tables from the `samples` catalog into the demo catalog.
+# Each node reads a source table and overwrites its sink table: the job
+# orchestrator runs one task per node, in parallel.
+name: pl-rbac-abac
+
+dependencies:
+  - laktory==0.13.1
+
+orchestrator:
+  type: LAKEFLOW_JOB
+  name: job-pl-rbac-abac
+  serverless_environment_version: "4"
+
+nodes:
+
+# ----------------------------------------------------------------------------
+# Sales
+# ----------------------------------------------------------------------------
+- name: sales_transactions
+  sources:
+  - catalog_name: samples
+    schema_name: bakehouse
+    table_name: sales_transactions
+  sinks:
+  - catalog_name: ${vars.catalog}
+    schema_name: sales
+    table_name: transactions
+    mode: OVERWRITE
+
+- name: sales_franchises
+  sources:
+  - catalog_name: samples
+    schema_name: bakehouse
+    table_name: sales_franchises
+  sinks:
+  - catalog_name: ${vars.catalog}
+    schema_name: sales
+    table_name: franchises
+    mode: OVERWRITE
+
+# ----------------------------------------------------------------------------
+# Customers
+# ----------------------------------------------------------------------------
+- name: customers_customers
+  sources:
+  - catalog_name: samples
+    schema_name: bakehouse
+    table_name: sales_customers
+  sinks:
+  - catalog_name: ${vars.catalog}
+    schema_name: customers
+    table_name: customers
+    mode: OVERWRITE
+
+- name: customers_reviews
+  sources:
+  - catalog_name: samples
+    schema_name: bakehouse
+    table_name: media_customer_reviews
+  sinks:
+  - catalog_name: ${vars.catalog}
+    schema_name: customers
+    table_name: reviews
+    mode: OVERWRITE
+
+# ----------------------------------------------------------------------------
+# HR benefits
+# ----------------------------------------------------------------------------
+- name: hr_benefits_claims
+  sources:
+  - catalog_name: samples
+    schema_name: healthverity
+    table_name: claims_sample_synthetic
+  sinks:
+  - catalog_name: ${vars.catalog}
+    schema_name: hr_benefits
+    table_name: claims
+    mode: OVERWRITE
+
+# ----------------------------------------------------------------------------
+# Finance
+# ----------------------------------------------------------------------------
+- name: finance_orders
+  sources:
+  - catalog_name: samples
+    schema_name: tpch
+    table_name: orders
+  sinks:
+  - catalog_name: ${vars.catalog}
+    schema_name: finance
+    table_name: orders
+    mode: OVERWRITE
+
+- name: finance_lineitem
+  sources:
+  - catalog_name: samples
+    schema_name: tpch
+    table_name: lineitem
+  sinks:
+  - catalog_name: ${vars.catalog}
+    schema_name: finance
+    table_name: lineitem
+    mode: OVERWRITE
+
+- name: finance_customer
+  sources:
+  - catalog_name: samples
+    schema_name: tpch
+    table_name: customer
+  sinks:
+  - catalog_name: ${vars.catalog}
+    schema_name: finance
+    table_name: customer
+    mode: OVERWRITE

@@ -38,12 +38,20 @@ resources:
   # Governed tag used by the ABAC policy
   databricks_tagpolicies: !use resources/tag-policies.yaml
 
+  # Governed tag on the customer PII columns (deployed with the ABAC policy)
+  databricks_entitytagassignments: !use resources/column-tags.yaml
+
   # Serverless SQL warehouse shared by roles and teams
   databricks_warehouses: !use resources/warehouses.yaml
 
-  # TMP-GROUPS-ONLY # SQL job creating the tables (CTAS from `samples`), the masking UDF and the column tags
-  # TMP-GROUPS-ONLY databricks_workspacefiles: !use resources/workspace-files.yaml
-  # TMP-GROUPS-ONLY databricks_jobs: !use resources/jobs.yaml
+  # One-task SQL job creating the ABAC masking UDF (no Terraform resource for it)
+  databricks_workspacefiles: !use resources/workspace-files.yaml
+  databricks_jobs: !use resources/jobs.yaml
+
+  # Laktory pipeline copying the demo tables from `samples` and tagging the
+  # PII columns. Deployed as a Lakeflow Job (one task per table).
+  pipelines:
+    pl-rbac-abac: !use resources/pl-rbac-abac.yaml
 
   providers:
 
@@ -62,10 +70,10 @@ resources:
       profile: account-cli
 
 variables:
-  catalog: rbac_abac_demo  # also hard-coded in sql/*.sql
-  pii_tag: pii  # also hard-coded in sql/governance.sql
-  # The ABAC policy calls a masking UDF created by the SQL job, so it can only be
-  # deployed once the job has run. First deploy with `--var abac_enabled=false`.
+  catalog: rbac_abac_demo
+  pii_tag: pii
+  # ABAC policy and column tags: the masking UDF and the tables must exist
+  # first. Deploy with `--var abac_enabled=false` until the pipeline has run.
   abac_enabled: true
 
 environments:

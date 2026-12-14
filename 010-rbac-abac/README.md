@@ -23,11 +23,12 @@ Laktory version: `laktory==0.13.1`.
 | Governed tags | `TagPolicy` | `databricks_tag_policy` |
 | ABAC policies (`CREATE POLICY`) | `PolicyInfo`, or `policies` nested on a catalog / schema / table | `databricks_policy_info` |
 
-Some parts are not managed by Terraform, so the `job-rbac-abac-setup` SQL job does them:
-
-- the tables (CTAS from the `samples` catalog),
-- the masking UDF `rbac_abac_demo.governance.mask_pii`,
-- the `pii` tags on `customers.customers` columns (the tables don't exist until the job runs).
+The tables are not Terraform resources: a Laktory pipeline (`pl-rbac-abac`, deployed as
+a Lakeflow Job) copies them from the `samples` catalog. The `pii` tags on the
+`customers.customers` columns are stack resources (`EntityTagAssignment`), deployed
+with the ABAC policy once the table exists. The masking UDF
+`rbac_abac_demo.governance.mask_pii` has no Terraform resource either: the one-task
+`job-rbac-abac-udf` job creates it by running `sql/governance.sql` on the demo warehouse.
 
 ## What gets deployed
 
@@ -35,13 +36,13 @@ Some parts are not managed by Terraform, so the `job-rbac-abac-setup` SQL job do
 |---|---|
 | Catalog | `rbac_abac_demo`, created and owned by the deploying service principal, dropped on destroy |
 | Schemas in `rbac_abac_demo` | `sales`, `customers`, `hr_benefits`, `finance`, `governance` |
-| Tables (SQL job) | `sales.transactions`, `sales.franchises`, `customers.customers`, `customers.reviews`, `hr_benefits.claims`, `finance.orders`, `finance.lineitem`, `finance.customer` |
+| Tables (pipeline `pl-rbac-abac`) | `sales.transactions`, `sales.franchises`, `customers.customers`, `customers.reviews`, `hr_benefits.claims`, `finance.orders`, `finance.lineitem`, `finance.customer` |
 | Team groups (account) | `team-sales`, `team-hr-benefits`, `team-finance`, with the deploying user as a member |
 | Role groups (account, empty) | `role-sales-analyst`, `role-sales-engineer`, `role-hr-benefits-analyst`, `role-finance-analyst` |
 | `Assume` | `team-sales` → both sales roles, `team-hr-benefits` → `role-hr-benefits-analyst`, `team-finance` → `role-finance-analyst` |
 | Entitlements | analyst roles: Databricks SQL only; `role-sales-engineer`: workspace + SQL + cluster create |
 | Grants | `USE CATALOG` on `rbac_abac_demo` for all role and team groups; `USE SCHEMA` + `SELECT` per analyst role and matching team; `ALL PRIVILEGES` on `sales` and `customers` for `role-sales-engineer` |
-| Governed tag | `pii` with values `email`, `phone`, `address` |
+| Governed tag | `pii` with values `email`, `phone`, `address`, assigned to `customers.customers` `email_address`, `phone_number`, `address` |
 | ABAC policy | `mask_pii` on schema `customers` |
 | SQL warehouse | `rbac-abac-demo`: serverless, 2X-Small, auto-stop 10 min, `CAN_USE` for all role and team groups |
 
@@ -73,7 +74,7 @@ Some parts are not managed by Terraform, so the `job-rbac-abac-setup` SQL job do
 - `CREATE CATALOG` on the metastore for the workspace service principal (once, by a
   metastore admin): ``GRANT CREATE CATALOG ON METASTORE TO `<application-id>` ``.
 - The governed tag key `pii` must not already exist in the account. If it does,
-  change `pii_tag` in `stack.yaml` and in `sql/governance.sql`.
+  change `pii_tag` in `stack.yaml`.
 
 Fill in `secrets/dev.env` (git-ignored). These are ids, not credentials:
 
@@ -92,13 +93,16 @@ override the profiles (`unset DATABRICKS_HOST DATABRICKS_TOKEN`).
 uv venv && uv pip install -r requirements.txt
 set -a && source secrets/dev.env && set +a
 
-# 1. Everything except the ABAC policy, whose masking UDF doesn't exist yet
+# 1. Everything except the ABAC column tags and policy (tables and UDF don't exist yet)
 uv run laktory deploy --env dev --var abac_enabled=false
 
-# 2. Tables, masking UDF and column tags
-uv run laktory run --env dev --job job-rbac-abac-setup
+# 2. Tables
+uv run laktory run --env dev --databricks-job job-pl-rbac-abac
 
-# 3. The ABAC policy (later deploys don't need the --var)
+# 3. Masking UDF
+uv run laktory run --env dev --databricks-job job-rbac-abac-udf
+
+# 4. Column tags and ABAC policy (later deploys don't need the --var)
 uv run laktory deploy --env dev
 ```
 

@@ -1,7 +1,4 @@
-# SQL files run by the job, uploaded to /.laktory/sql/rbac-abac/
-sql-create-tables:
-  source: ./sql/create_tables.sql
-  dirpath: sql/rbac-abac/
+# SQL file run by job-rbac-abac-udf, uploaded to /.laktory/sql/rbac-abac/
 sql-governance:
   source: ./sql/governance.sql
   dirpath: sql/rbac-abac/
