@@ -1,0 +1,70 @@
+# Account groups (account provider), assigned to the workspace.
+# Identity federation must be enabled on the workspace.
+
+# ----------------------------------------------------------------------------
+# Teams: people. You are added to all three.
+# ----------------------------------------------------------------------------
+
+group-team-sales:
+  display_name: team-sales
+  member_ids: [ "${resources.me.id}" ]
+  workspace_permission_assignments:
+    - workspace_id: ${vars.DATABRICKS_WORKSPACE_ID}
+      permissions: [ USER ]
+  resource_options:
+    provider: ${resources.databricks.account}
+
+group-team-hr-benefits:
+  display_name: team-hr-benefits
+  member_ids: [ "${resources.me.id}" ]
+  workspace_permission_assignments:
+    - workspace_id: ${vars.DATABRICKS_WORKSPACE_ID}
+      permissions: [ USER ]
+  resource_options:
+    provider: ${resources.databricks.account}
+
+group-team-finance:
+  display_name: team-finance
+  member_ids: [ "${resources.me.id}" ]
+  workspace_permission_assignments:
+    - workspace_id: ${vars.DATABRICKS_WORKSPACE_ID}
+      permissions: [ USER ]
+  resource_options:
+    provider: ${resources.databricks.account}
+
+# ----------------------------------------------------------------------------
+# Roles: groups that must stay EMPTY (no member_ids). Access is granted through
+# the `Assume` permission (assume.yaml), not membership.
+# ----------------------------------------------------------------------------
+
+group-role-sales-analyst:
+  display_name: role-sales-analyst
+  workspace_permission_assignments:
+    - workspace_id: ${vars.DATABRICKS_WORKSPACE_ID}
+      permissions: [ USER ]
+  resource_options:
+    provider: ${resources.databricks.account}
+
+group-role-sales-engineer:
+  display_name: role-sales-engineer
+  workspace_permission_assignments:
+    - workspace_id: ${vars.DATABRICKS_WORKSPACE_ID}
+      permissions: [ USER ]
+  resource_options:
+    provider: ${resources.databricks.account}
+
+group-role-hr-benefits-analyst:
+  display_name: role-hr-benefits-analyst
+  workspace_permission_assignments:
+    - workspace_id: ${vars.DATABRICKS_WORKSPACE_ID}
+      permissions: [ USER ]
+  resource_options:
+    provider: ${resources.databricks.account}
+
+group-role-finance-analyst:
+  display_name: role-finance-analyst
+  workspace_permission_assignments:
+    - workspace_id: ${vars.DATABRICKS_WORKSPACE_ID}
+      permissions: [ USER ]
+  resource_options:
+    provider: ${resources.databricks.account}

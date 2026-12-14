@@ -1,0 +1,72 @@
+# Schemas in the existing catalog. The "pre-RBAC" team grants mirror the
+# analyst role grants: as a member of every team, you see everything at once.
+# `grants` is authoritative on these new schemas.
+
+schema-sales:
+  name: sales
+  catalog_name: ${vars.catalog}
+  force_destroy: true  # drop the CTAS tables on destroy
+  grants:
+    - principal: ${resources.group-role-sales-analyst.display_name}
+      privileges: [ USE_SCHEMA, SELECT ]
+    - principal: ${resources.group-role-sales-engineer.display_name}
+      privileges: [ ALL_PRIVILEGES ]
+    - principal: ${resources.group-team-sales.display_name}
+      privileges: [ USE_SCHEMA, SELECT ]
+
+schema-customers:
+  name: customers
+  catalog_name: ${vars.catalog}
+  force_destroy: true
+  grants:
+    - principal: ${resources.group-role-sales-analyst.display_name}
+      privileges: [ USE_SCHEMA, SELECT ]
+    - principal: ${resources.group-role-sales-engineer.display_name}
+      privileges: [ ALL_PRIVILEGES ]
+    - principal: ${resources.group-team-sales.display_name}
+      privileges: [ USE_SCHEMA, SELECT ]
+
+  # ABAC: mask every column of the schema tagged `pii` (tags are set by the SQL
+  # job), for everyone except the sales engineer role. Your own user is not in
+  # that role: you see masked values until you assume role-sales-engineer.
+  policies:
+    - name: mask_pii
+      policy_type: POLICY_TYPE_COLUMN_MASK
+      for_securable_type: TABLE
+      to_principals: [ account users ]
+      except_principals:
+        - ${resources.group-role-sales-engineer.display_name}
+      match_columns:
+        - condition: hasTag('${vars.pii_tag}')
+          alias: pii_col
+      column_mask:
+        function_name: ${vars.catalog}.governance.mask_pii
+        on_column: pii_col
+      resource_options:
+        is_enabled: ${vars.abac_enabled}
+
+schema-hr-benefits:
+  name: hr_benefits
+  catalog_name: ${vars.catalog}
+  force_destroy: true
+  grants:
+    - principal: ${resources.group-role-hr-benefits-analyst.display_name}
+      privileges: [ USE_SCHEMA, SELECT ]
+    - principal: ${resources.group-team-hr-benefits.display_name}
+      privileges: [ USE_SCHEMA, SELECT ]
+
+schema-finance:
+  name: finance
+  catalog_name: ${vars.catalog}
+  force_destroy: true
+  grants:
+    - principal: ${resources.group-role-finance-analyst.display_name}
+      privileges: [ USE_SCHEMA, SELECT ]
+    - principal: ${resources.group-team-finance.display_name}
+      privileges: [ USE_SCHEMA, SELECT ]
+
+# Masking UDFs used by ABAC policies (created by the SQL job)
+schema-governance:
+  name: governance
+  catalog_name: ${vars.catalog}
+  force_destroy: true

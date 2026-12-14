@@ -1,0 +1,24 @@
+# Workspace entitlements (workspace provider) of the account groups.
+# Roles get only what they need: analysts can query with Databricks SQL but
+# can't open the workspace UI (notebooks, jobs, ...).
+
+entitlements-role-sales-analyst:
+  group_id: ${resources.group-role-sales-analyst.id}
+  databricks_sql_access: true
+  workspace_access: false
+
+entitlements-role-sales-engineer:
+  group_id: ${resources.group-role-sales-engineer.id}
+  databricks_sql_access: true
+  workspace_access: true
+  allow_cluster_create: true
+
+entitlements-role-hr-benefits-analyst:
+  group_id: ${resources.group-role-hr-benefits-analyst.id}
+  databricks_sql_access: true
+  workspace_access: false
+
+entitlements-role-finance-analyst:
+  group_id: ${resources.group-role-finance-analyst.id}
+  databricks_sql_access: true
+  workspace_access: false

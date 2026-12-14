@@ -1,0 +1,35 @@
+# RBAC role assumption: grant `Assume` (roles/group.assumer) on each role group.
+# A rule set is authoritative: it holds every grant on the group, so all
+# grants of a role group are declared in a single rule set.
+
+assume-role-sales-analyst:
+  name: accounts/${vars.DATABRICKS_ACCOUNT_ID}/groups/${resources.group-role-sales-analyst.id}/ruleSets/default
+  grant_rules:
+    - role: roles/group.assumer
+      principals: [ "${resources.group-team-sales.acl_principal_id}" ]
+  resource_options:
+    provider: ${resources.databricks.account}
+
+assume-role-sales-engineer:
+  name: accounts/${vars.DATABRICKS_ACCOUNT_ID}/groups/${resources.group-role-sales-engineer.id}/ruleSets/default
+  grant_rules:
+    - role: roles/group.assumer
+      principals: [ "${resources.group-team-sales.acl_principal_id}" ]
+  resource_options:
+    provider: ${resources.databricks.account}
+
+assume-role-hr-benefits-analyst:
+  name: accounts/${vars.DATABRICKS_ACCOUNT_ID}/groups/${resources.group-role-hr-benefits-analyst.id}/ruleSets/default
+  grant_rules:
+    - role: roles/group.assumer
+      principals: [ "${resources.group-team-hr-benefits.acl_principal_id}" ]
+  resource_options:
+    provider: ${resources.databricks.account}
+
+assume-role-finance-analyst:
+  name: accounts/${vars.DATABRICKS_ACCOUNT_ID}/groups/${resources.group-role-finance-analyst.id}/ruleSets/default
+  grant_rules:
+    - role: roles/group.assumer
+      principals: [ "${resources.group-team-finance.acl_principal_id}" ]
+  resource_options:
+    provider: ${resources.databricks.account}

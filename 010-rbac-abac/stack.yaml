@@ -1,0 +1,75 @@
+name: rbac-abac
+description: Databricks RBAC (role assumption) and ABAC demo environment
+backend: terraform
+
+# Two kinds of identities are deployed:
+#   - team-*  groups: people. You are a member of all three, so before RBAC you
+#     see the union of everything the teams can access.
+#   - role-*  groups: roles. They stay EMPTY. Team members get the `Assume`
+#     permission on them instead, and switch to a role to see only its data.
+
+resources:
+
+  # Your own account user (looked up, not created): added to the team groups.
+  # Not the deploying identity, which is a service principal.
+  databricks_users:
+    me:
+      user_name: ${vars.DATABRICKS_USER_NAME}
+      lookup_existing:
+        user_name: ${vars.DATABRICKS_USER_NAME}
+      resource_options:
+        provider: ${resources.databricks.account}
+
+  # Account groups, membership and workspace assignment (account provider)
+  databricks_groups: !use resources/groups.yaml
+
+  # TMP-GROUPS-ONLY # RBAC role assumption: `Assume` permission on each role group (account provider)
+  # TMP-GROUPS-ONLY databricks_accesscontrolrulesets: !use resources/assume.yaml
+
+  # TMP-GROUPS-ONLY # Workspace entitlements of the groups (SQL access, cluster create, ...)
+  # TMP-GROUPS-ONLY databricks_entitlements: !use resources/entitlements.yaml
+
+  # TMP-GROUPS-ONLY # `USE CATALOG` on the existing `laktory` catalog. `databricks_grant` only adds
+  # TMP-GROUPS-ONLY # these grants: other grants on the catalog are left untouched.
+  # TMP-GROUPS-ONLY databricks_grant: !use resources/catalog-grants.yaml
+
+  # TMP-GROUPS-ONLY # Schemas with their grants and the ABAC column mask policy
+  # TMP-GROUPS-ONLY databricks_schemas: !use resources/schemas.yaml
+
+  # TMP-GROUPS-ONLY # Governed tag used by the ABAC policy
+  # TMP-GROUPS-ONLY databricks_tagpolicies: !use resources/tag-policies.yaml
+
+  # TMP-GROUPS-ONLY # Serverless SQL warehouse shared by roles and teams
+  # TMP-GROUPS-ONLY databricks_warehouses: !use resources/warehouses.yaml
+
+  # TMP-GROUPS-ONLY # SQL job creating the tables (CTAS from `samples`), the masking UDF and the column tags
+  # TMP-GROUPS-ONLY databricks_workspacefiles: !use resources/workspace-files.yaml
+  # TMP-GROUPS-ONLY databricks_jobs: !use resources/jobs.yaml
+
+  providers:
+
+    # Authentication comes from Databricks CLI profiles (~/.databrickscfg):
+    # no secret in the stack. Both use a service principal.
+
+    # Workspace provider (default): workspace host + service principal
+    databricks:
+      profile: demo-dev-sp
+
+    # Account provider: account groups, workspace assignment and rule sets.
+    # Account APIs don't accept workspace credentials: account host, account_id
+    # and an account admin service principal.
+    databricks.account:
+      alias: account
+      profile: account-cli
+
+variables:
+  catalog: laktory
+  pii_tag: pii  # also hard-coded in sql/governance.sql
+  # The ABAC policy calls a masking UDF created by the SQL job, so it can only be
+  # deployed once the job has run. First deploy with `--var abac_enabled=false`.
+  abac_enabled: true
+
+environments:
+  dev:
+    variables:
+      env: dev

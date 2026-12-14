@@ -1,0 +1,10 @@
+# Governed tag: only these values can be assigned, and only by principals
+# allowed to assign it. Governed tags are account-wide: the key must not
+# already exist in the account (change `pii_tag` in stack.yaml if it does).
+tag-policy-pii:
+  tag_key: ${vars.pii_tag}
+  description: Personally identifiable information (RBAC/ABAC demo)
+  values:
+    - name: email
+    - name: phone
+    - name: address

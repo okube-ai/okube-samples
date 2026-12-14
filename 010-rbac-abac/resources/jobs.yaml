@@ -1,0 +1,19 @@
+# Run once after the first deploy: CTAS from `samples`, then the ABAC pieces
+# (masking UDF + column tags) that Terraform can't create.
+job-rbac-abac-setup:
+  name: job-rbac-abac-setup
+  tasks:
+    - task_key: create-tables
+      sql_task:
+        warehouse_id: ${resources.warehouse-rbac.id}
+        file:
+          path: ${resources.sql-create-tables.path}
+          source: WORKSPACE
+    - task_key: governance
+      depends_ons:
+        - task_key: create-tables
+      sql_task:
+        warehouse_id: ${resources.warehouse-rbac.id}
+        file:
+          path: ${resources.sql-governance.path}
+          source: WORKSPACE
