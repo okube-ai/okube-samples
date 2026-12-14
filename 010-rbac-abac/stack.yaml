@@ -29,12 +29,12 @@ resources:
   # Workspace entitlements of the groups (SQL access, cluster create, ...)
   databricks_entitlements: !use resources/entitlements.yaml
 
-  # TMP-GROUPS-ONLY # `USE CATALOG` on the existing `laktory` catalog. `databricks_grant` only adds
-  # TMP-GROUPS-ONLY # these grants: other grants on the catalog are left untouched.
-  # TMP-GROUPS-ONLY databricks_grant: !use resources/catalog-grants.yaml
+  # `USE CATALOG` on the existing `laktory` catalog. `databricks_grant` only adds
+  # these grants: other grants on the catalog are left untouched.
+  databricks_grant: !use resources/catalog-grants.yaml
 
-  # TMP-GROUPS-ONLY # Schemas with their grants and the ABAC column mask policy
-  # TMP-GROUPS-ONLY databricks_schemas: !use resources/schemas.yaml
+  # Schemas with their grants and the ABAC column mask policy
+  databricks_schemas: !use resources/schemas.yaml
 
   # TMP-GROUPS-ONLY # Governed tag used by the ABAC policy
   # TMP-GROUPS-ONLY databricks_tagpolicies: !use resources/tag-policies.yaml
