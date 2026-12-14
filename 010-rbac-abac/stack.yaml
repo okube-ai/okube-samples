@@ -23,8 +23,8 @@ resources:
   # Account groups, membership and workspace assignment (account provider)
   databricks_groups: !use resources/groups.yaml
 
-  # TMP-GROUPS-ONLY # RBAC role assumption: `Assume` permission on each role group (account provider)
-  # TMP-GROUPS-ONLY databricks_accesscontrolrulesets: !use resources/assume.yaml
+  # RBAC role assumption: `Assume` permission on each role group (account provider)
+  databricks_accesscontrolrulesets: !use resources/assume.yaml
 
   # TMP-GROUPS-ONLY # Workspace entitlements of the groups (SQL access, cluster create, ...)
   # TMP-GROUPS-ONLY databricks_entitlements: !use resources/entitlements.yaml
