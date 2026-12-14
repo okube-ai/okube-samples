@@ -1,0 +1,19 @@
+name: job-serverless
+
+schedule:
+  timezone_id: UTC
+  quartz_cron_expression: '0 0 0 ? * * *'  # daily at midnight
+  pause_status: PAUSED  # ${vars.pause_status}
+
+environments:
+- environment_key: laktory
+  spec:
+#    base_environment:
+#    client: "3"
+    environment_version: "1"
+
+tasks:
+
+  - task_key: mesure-calorifique-tcpl-sap
+    notebook_task:
+      notebook_path: /.laktory/jobs/job_export_hydraulique.py
