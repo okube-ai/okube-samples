@@ -1,0 +1,28 @@
+name: workflows
+description: Lakehouse - Workflows
+backend: terraform
+
+# List of Resources to deploy
+resources:
+
+  databricks_jobs:
+    job-serverless: !use resources/job-serverless.yaml
+
+  # Databricks Provider Configuration
+  providers:
+    databricks:
+      host: ${vars.DATABRICKS_HOST}
+      token: ${vars.DATABRICKS_TOKEN}
+
+# Environment Specific Settings
+environments:
+
+  dev:
+    variables:
+      env: dev
+      is_dev: true
+
+  prd:
+    variables:
+      env: prd
+      is_dev: false
