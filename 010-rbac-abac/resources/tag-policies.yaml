@@ -8,3 +8,5 @@ tag-policy-pii:
     - name: email
     - name: phone
     - name: address
+    - name: identifier
+    - name: birth_year

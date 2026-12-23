@@ -21,3 +21,23 @@ catalog-rbac-abac:
       privileges: [ USE_CATALOG ]
     - principal: ${resources.group-team-finance.display_name}
       privileges: [ USE_CATALOG ]
+
+  # ABAC: one policy on the catalog masks every column tagged `pii` in every
+  # schema of the catalog (customers and hr_benefits here), for everyone except
+  # the sales engineer role. Your own user is not in that role: you see masked
+  # values until you assume role-sales-engineer.
+  policies:
+    - name: mask_pii
+      policy_type: POLICY_TYPE_COLUMN_MASK
+      for_securable_type: TABLE
+      to_principals: [ account users ]
+      except_principals:
+        - ${resources.group-role-sales-engineer.display_name}
+      match_columns:
+        - condition: hasTag('${vars.pii_tag}')
+          alias: pii_col
+      column_mask:
+        function_name: ${vars.catalog}.governance.mask_pii
+        on_column: pii_col
+      resource_options:
+        is_enabled: ${vars.abac_enabled}

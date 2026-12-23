@@ -10,3 +10,6 @@ Pulumi.yaml
 stack.tf.json
 *terraform*
 tmp-*
+
+# Session handoff notes (local only)
+HANDOFF.md

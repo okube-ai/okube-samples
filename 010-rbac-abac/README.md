@@ -9,9 +9,9 @@ to compare three ways of controlling data access in Unity Catalog:
 2. **RBAC role assumption**: `role-*` groups have no members. Teams get the `Assume`
    permission on their roles, and you switch to a role to work with only that role's
    access (least privilege, per session).
-3. **ABAC**: a governed tag `pii` on customer columns, and a column-mask policy on the
-   `customers` schema that masks every `pii` column for everyone except
-   `role-sales-engineer`.
+3. **ABAC**: a governed tag `pii` on customer and claims columns, and one column-mask
+   policy on the catalog that masks every `pii` column, in every schema, for everyone
+   except `role-sales-engineer`.
 
 Laktory version: `laktory==0.13.1`.
 
@@ -42,8 +42,8 @@ with the ABAC policy once the table exists. The masking UDF
 | `Assume` | `team-sales` → both sales roles, `team-hr-benefits` → `role-hr-benefits-analyst`, `team-finance` → `role-finance-analyst` |
 | Entitlements | analyst roles: Databricks SQL only; `role-sales-engineer`: workspace + SQL + cluster create |
 | Grants | `USE CATALOG` on `rbac_abac_demo` for all role and team groups; `USE SCHEMA` + `SELECT` per analyst role and matching team; `ALL PRIVILEGES` on `sales` and `customers` for `role-sales-engineer` |
-| Governed tag | `pii` with values `email`, `phone`, `address`, assigned to `customers.customers` `email_address`, `phone_number`, `address` |
-| ABAC policy | `mask_pii` on schema `customers` |
+| Governed tag | `pii` with values `email`, `phone`, `address`, `identifier`, `birth_year`, assigned to `customers.customers` `email_address`, `phone_number`, `address` and `hr_benefits.claims` `hvid`, `patient_year_of_birth` |
+| ABAC policy | `mask_pii` on catalog `rbac_abac_demo`: one policy masks the `pii` columns of every schema |
 | SQL warehouse | `rbac-abac-demo`: serverless, 2X-Small, auto-stop 10 min, `CAN_USE` for all role and team groups |
 
 ## Prerequisites
@@ -110,7 +110,8 @@ uv run laktory deploy --env dev
 
 - **Pre-RBAC**: in the SQL editor, query `rbac_abac_demo.finance.orders` and `rbac_abac_demo.hr_benefits.claims`.
   Both work, because you are a member of every team. Customer emails in
-  `rbac_abac_demo.customers.customers` are masked.
+  `rbac_abac_demo.customers.customers` and patient ids (`hvid`) in `hr_benefits.claims`
+  are masked.
 - **Role assumption**: switch role from the workspace switcher (top right), or
   `databricks auth login --host <workspace-url> --profile sales-engineer` and pick the role.
   As `role-sales-analyst`, `finance` and `hr_benefits` are no longer visible. As

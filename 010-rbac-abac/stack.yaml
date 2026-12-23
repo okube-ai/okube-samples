@@ -29,16 +29,18 @@ resources:
   # Workspace entitlements of the groups (SQL access, cluster create, ...)
   databricks_entitlements: !use resources/entitlements.yaml
 
-  # Dedicated demo catalog, with `USE CATALOG` for roles and teams
+  # Dedicated demo catalog, with `USE CATALOG` for roles and teams and the
+  # ABAC column mask policy (one policy for every schema)
   databricks_catalogs: !use resources/catalog.yaml
 
-  # Schemas with their grants and the ABAC column mask policy
+  # Schemas with their grants
   databricks_schemas: !use resources/schemas.yaml
 
   # Governed tag used by the ABAC policy
   databricks_tagpolicies: !use resources/tag-policies.yaml
 
-  # Governed tag on the customer PII columns (deployed with the ABAC policy)
+  # Governed tag on the PII columns of customers and hr_benefits (deployed
+  # with the ABAC policy)
   databricks_entitytagassignments: !use resources/column-tags.yaml
 
   # Serverless SQL warehouse shared by roles and teams

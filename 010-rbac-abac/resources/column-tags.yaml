@@ -1,4 +1,4 @@
-# Governed tag `pii` on the customer PII columns: the ABAC policy masks every
+# Governed tag `pii` on the PII columns of customers and hr_benefits: the ABAC policy masks every
 # column with this tag. The table is written by the pipeline, so these tags
 # are only deployed with the ABAC policy (`abac_enabled`), after a pipeline run.
 
@@ -23,5 +23,21 @@ tag-customers-address:
   entity_name: ${vars.catalog}.customers.customers.address
   tag_key: ${resources.tag-policy-pii.tag_key}
   tag_value: address
+  resource_options:
+    is_enabled: ${vars.abac_enabled}
+
+tag-claims-hvid:
+  entity_type: columns
+  entity_name: ${vars.catalog}.hr_benefits.claims.hvid
+  tag_key: ${resources.tag-policy-pii.tag_key}
+  tag_value: identifier
+  resource_options:
+    is_enabled: ${vars.abac_enabled}
+
+tag-claims-year-of-birth:
+  entity_type: columns
+  entity_name: ${vars.catalog}.hr_benefits.claims.patient_year_of_birth
+  tag_key: ${resources.tag-policy-pii.tag_key}
+  tag_value: birth_year
   resource_options:
     is_enabled: ${vars.abac_enabled}
